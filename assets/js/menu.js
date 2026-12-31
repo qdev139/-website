@@ -93,7 +93,7 @@
   }
   function shot(n) { return function () { return '<button type="button" class="m-pic s12" data-big="assets/img/menu/' + n + '.jpg" aria-label="Make the picture big"><img src="assets/img/menu/' + n + '.jpg" alt="' + esc(BY[S.tab][1]) + ' in the game" width="1280" height="720"></button>'; }; }
   function themes() {
-    return '<div class="m-scenes s12">' + STAGE.themes.map(function (t, i) { return '<button type="button" data-theme="' + i + '" style="--p:' + STAGE.rgb(t.a) + ';--q:' + STAGE.rgb(t.b) + '"><canvas width="288" height="138" aria-hidden="true"></canvas><span>' + t.name + '</span></button>'; }).join('') + '</div>';
+    return '<div class="m-scenes s12">' + STAGE.themes.map(function (t, i) { return '<button type="button" data-theme="' + i + '" style="--p:' + STAGE.rgb(t.a) + ';--q:' + STAGE.rgb(t.b) + '"><img src="assets/img/themes/' + t.key + '.jpg" alt=""><span>' + t.name + '</span></button>'; }).join('') + '</div>';
   }
   function row(pg, r) {
     var key = pg + '.' + r[1], v;
@@ -148,7 +148,6 @@
     page.scrollTop = 0; page.classList.remove('swap'); void page.offsetWidth; page.classList.add('swap');
     all('[role=tab]', function (b) { var me = b.dataset.tab === id; b.setAttribute('aria-selected', me); b.tabIndex = me ? 0 : -1; if (me) strip.scrollTo({ left: b.offsetLeft - strip.offsetLeft - (strip.clientWidth - b.offsetWidth) / 2, behavior: STAGE.calm ? 'auto' : 'smooth' }); });
     all('[data-theme]', function (b) { b.classList.toggle('on', +b.dataset.theme === STAGE.current()); });
-    if (id === 'themes') STAGE.thumbs(page.querySelectorAll('canvas'));
     paint();
   }
   function setTicks(m, v) { S.ticks[m] = Math.max(0, Math.min(MAX, Math.round(v))); paint(); }

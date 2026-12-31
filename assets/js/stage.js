@@ -16,24 +16,33 @@ window.STAGE = (function () {
   function Painter(canvas, alpha) {
     var gl = canvas.getContext('webgl', { alpha: alpha, premultipliedAlpha: true, antialias: false, powerPreference: 'low-power' });
     if (!gl) return null;
-    var made = {}, now = null;
+    var made = {}, now = null, side = gl.getExtension('KHR_parallel_shader_compile');
     gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
     gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-    function build(body) {
-      var p = gl.createProgram(), ok = true;
+    function begin(body) {
+      var p = gl.createProgram();
       [[gl.VERTEX_SHADER, 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}'], [gl.FRAGMENT_SHADER, 'precision highp float;\n' + SRC.PRELUDE + body]].forEach(function (s) {
         var o = gl.createShader(s[0]); gl.shaderSource(o, s[1]); gl.compileShader(o); gl.attachShader(p, o);
       });
       gl.bindAttribLocation(p, 0, 'a'); gl.linkProgram(p);
-      ok = gl.getProgramParameter(p, gl.LINK_STATUS);
-      if (!ok) return null;
+      return { p: p };
+    }
+    function finish(m) {
+      var p = m.p;
+      if (!gl.getProgramParameter(p, gl.LINK_STATUS)) return null;
       var u = {}; ['uT', 'uR', 'uM', 'uA', 'uB', 'uC'].forEach(function (k) { u[k] = gl.getUniformLocation(p, k); });
       return { p: p, u: u };
     }
     return {
+      // starts to make a scene beside the page and says when it is there (a browser without that makes it in use())
+      ready: function (key, body) {
+        if (!(key in made)) made[key] = begin(body);
+        return !made[key] || !!made[key].u || !side || gl.isContextLost() || gl.getProgramParameter(made[key].p, side.COMPLETION_STATUS_KHR);
+      },
       use: function (key, body, th) {
-        if (!(key in made)) made[key] = build(body);
+        if (!(key in made)) made[key] = begin(body);
+        if (made[key] && !made[key].u) made[key] = finish(made[key]);
         if (!made[key]) return false;
         now = made[key]; gl.useProgram(now.p);
         gl.uniform3fv(now.u.uA, th.a); gl.uniform3fv(now.u.uB, th.b); gl.uniform3fv(now.u.uC, th.c);
@@ -84,10 +93,15 @@ window.STAGE = (function () {
   if (!calm) requestAnimationFrame(frame);
 
   /* ---------- another theme, through the tunnel of the mod ---------- */
-  var tv = document.getElementById('tunnel'), tunnel = null, busy = false;
+  var tv = document.getElementById('tunnel'), tunnel = null, busy = false, want = null;
   function theme(i) {
-    var th = THEMES[i];
-    if (!th || busy || th === cur) return;
+    if (!THEMES[i]) return;
+    want = THEMES[i]; go(want);
+  }
+  function go(th) {
+    if (th !== want || busy) return;   // (another one was chosen meanwhile; a running tunnel looks at `want` at its end)
+    if (th === cur) return;
+    if (scene && !scene.ready(th.key, SRC[th.key] + SRC.MAIN)) { setTimeout(go, 30, th); return; }
     if (calm || !scene || frozen) { dress(th); return; }
     tunnel = tunnel || Painter(tv, true);
     if (!tunnel || !tunnel.use('T', SRC.TUNNEL_MAIN, { a: th.a, b: th.b, c: th.c })) { dress(th); return; }
@@ -97,21 +111,8 @@ window.STAGE = (function () {
       k = Math.min(1, k + Math.min(40, Math.max(0, ms - before)) / 1150); before = ms;   // (a slow moment while the scene is made is not skipped over)
       tunnel.draw(k, 0, 0);
       if (k >= .5 && !swapped) { swapped = true; dress(th); }
-      if (k < 1) requestAnimationFrame(step); else { tv.style.display = 'none'; busy = false; }
+      if (k < 1) requestAnimationFrame(step); else { tv.style.display = 'none'; busy = false; go(want); }
     })(before);
-  }
-
-  // small pictures of the real scenes, one after the other so that the page never stands still for long
-  var mini = null, small = null, kept = [];
-  function thumbs(list) {
-    if (!scene) return;
-    if (!mini) { small = document.createElement('canvas'); small.width = 288; small.height = 138; mini = Painter(small, false); }
-    (function next(i) {
-      var c = list[i], th = THEMES[i]; if (!c || !c.isConnected || !mini) return;
-      if (!kept[i] && mini.use(th.key, SRC[th.key] + SRC.MAIN, th)) { mini.draw(12, 0, 0); kept[i] = document.createElement('canvas'); kept[i].width = 288; kept[i].height = 138; kept[i].getContext('2d').drawImage(small, 0, 0); }
-      if (kept[i]) c.getContext('2d').drawImage(kept[i], 0, 0);
-      setTimeout(next, 40, i + 1);
-    })(0);
   }
 
   /* ---------- the cat ---------- */
@@ -146,5 +147,5 @@ window.STAGE = (function () {
     (function loop(ms) { if (seen && ms) draw(ms); requestAnimationFrame(loop); })(0);
   })();
 
-  return { themes: THEMES, theme: theme, thumbs: thumbs, calm: calm, rgb: rgb, current: function () { return THEMES.indexOf(cur); }, fps: function () { return Math.round(fps); } };
+  return { themes: THEMES, theme: theme, calm: calm, rgb: rgb, current: function () { return THEMES.indexOf(cur); }, fps: function () { return Math.round(fps); } };
 })();
