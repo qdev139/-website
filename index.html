@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>でいびっど | input buffer for Geometry Dash</title>
+<meta name="description" content="でいびっど (before: Sora, Synca) is a free Geode mod for Geometry Dash: an input buffer that holds an early click until it is safe, with a macro bot, a path editor, spam assist and 44 themes.">
+<link rel="canonical" href="https://qdev139.github.io/-website/">
+<link rel="icon" type="image/png" href="assets/img/logo.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="でいびっど">
+<meta property="og:title" content="でいびっど | input buffer for Geometry Dash">
+<meta property="og:description" content="Click a little early and it still counts. Free, with a macro bot, a path editor, spam assist and 44 themes.">
+<meta property="og:url" content="https://qdev139.github.io/-website/">
+<meta property="og:image" content="https://qdev139.github.io/-website/assets/img/menu/home.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0a0309">
+<link rel="preload" href="assets/fonts/LeagueGothic-Regular.otf" as="font" type="font/otf" crossorigin>
+<link rel="stylesheet" href="assets/css/site.css">
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the page</a>
+<canvas id="scene" aria-hidden="true"></canvas>
+<div id="dim" aria-hidden="true"></div>
+<canvas id="tunnel" aria-hidden="true"></canvas>
+<div id="progress" aria-hidden="true"></div>
+
+<nav id="nav" aria-label="Page">
+  <a class="brand" href="#top" aria-label="でいびっど, back to the top"><img src="assets/img/synca-mark.png" alt="" width="40" height="40"><i class="word"></i></a>
+  <div class="links">
+    <a href="#menu">Try the menu</a><a href="#pages">Pages</a><a href="#features">Features</a><a href="#online">Online</a><a href="#install">Install</a>
+  </div>
+  <button class="hx small" data-changelog type="button"><span>Changelog</span></button>
+  <a class="hx small hot" data-dl href="#install"><span>Download</span></a>
+</nav>
+
+<header class="hero" id="top">
+  <div class="cat-box">
+    <canvas id="cat" role="img" aria-label="The logo: a cat drawn with dots"></canvas>
+    <i class="word big" role="img" aria-label="でいびっど"></i>
+  </div>
+  <h1><span>Every click,</span> <span>right on time.</span></h1>
+  <p class="lead">An input buffer for Geometry Dash. Click a little early and it still counts: the mod holds your click and sends it on the tick where you live.</p>
+  <div class="cta">
+    <a class="hx hot" data-dl href="#install"><span>Download</span></a>
+    <a class="hx" data-src href="#install"><span>Source code</span></a>
+    <button class="hx" type="button" data-changelog><span>Full changelog</span></button>
+  </div>
+  <p class="meta" id="meta"></p>
+</header>
+
+<main id="main">
+  <ul class="stats wrap" id="stats" aria-label="The mod in numbers"></ul>
+
+  <section class="wrap" id="menu">
+    <h2 class="rv">Try the menu</h2>
+    <p class="sub rv">This is the mod's menu, rebuilt for your browser. Drag the ring, flip switches, set a key, search, or pick a theme and the whole site wears it. It changes nothing in your game.</p>
+    <div class="menu rv" id="preview" role="group" aria-label="Preview of the menu"></div>
+  </section>
+
+  <section class="wrap" id="how">
+    <h2 class="rv">What happens to your click</h2>
+    <p class="sub rv">You press too early and the cube would land on the spike. The buffer keeps the press and lets it go a few ticks later.</p>
+    <div class="panel lane rv" role="img" aria-label="A cube runs to a spike. The click comes early, the buffer waits, then the cube jumps over the spike.">
+      <div class="track">
+        <i class="ground"></i><i class="spike"></i>
+        <span class="mark you"><b></b>your click</span>
+        <span class="hold"></span>
+        <span class="mark game"><b></b>the game gets it</span>
+        <div class="runner"><div class="jumper"><img src="assets/img/gd/cube.png" alt=""></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="pages">
+    <div class="wrap">
+      <h2 class="rv">Every page of the menu</h2>
+      <p class="sub rv">Taken in the game, in the HEXAGON theme. Drag, use the arrow keys, or press the picture in the middle to make it big.</p>
+      <div class="seg rv" id="shotKind" role="group" aria-label="Which pictures"><button type="button" class="on" data-k="pages" aria-pressed="true">Pages</button><button type="button" data-k="themes" aria-pressed="false">Themes</button></div>
+    </div>
+    <div class="ring rv" id="ring" tabindex="0" role="group" aria-roledescription="carousel" aria-label="Pictures of the menu"></div>
+    <div class="wrap">
+      <div class="ring-bar"><button class="arrow" type="button" id="prev" aria-label="Previous picture"></button><p id="cap" aria-live="polite"></p><button class="arrow next" type="button" id="next" aria-label="Next picture"></button></div>
+      <div class="chips" id="chips"></div>
+    </div>
+  </section>
+
+  <section class="wrap" id="features">
+    <h2 class="rv">What is inside</h2>
+    <div class="modes rv" id="modes"></div>
+    <div class="grid">
+      <article class="panel card w12 rv"><h3>Input buffer</h3><p>A ghost of your icon runs ahead with your click. If you would die, the press or release waits for the nearest tick that is safe. Each gamemode has its own window, up to 120 ticks.</p></article>
+      <article class="panel card rv"><h3>Orbs and portals</h3><p>Nine orbs with their own timing. The ghost goes on through pads, portals, dual and moving objects.</p></article>
+      <article class="panel card rv"><h3>Spam assist</h3><p>Safe, Aggressive or Full, for each gamemode. It keeps a human rhythm and stops as soon as you stop.</p></article>
+      <article class="panel card rv"><h3>Straight flight</h3><p>Keeps the ship and the wave in the middle of tight gaps, with a live drawing of your line.</p></article>
+      <article class="panel card w6 rv"><h3>Macro bot and path editor</h3><p>Record, play back, change single clicks, or make a path without playing the level first: the ghost flies slowly and takes your button.</p></article>
+      <article class="panel card w6 rv"><h3>Click Sync</h3><p>One key records your level and makes the video, with every click sound where the game took the click.</p></article>
+      <article class="panel card w12 rv"><h3>Learning</h3><p>The mod remembers the spots of a level from your own runs. When it plays well, you can lock what it has learned.</p></article>
+    </div>
+  </section>
+
+  <section class="wrap" id="online">
+    <h2 class="rv">Online</h2>
+    <p class="sub rv">Setups, macros and profiles people shared from the mod. Copy a setup code and paste it in the CONFIGS window, or share your own.</p>
+    <div class="panel rv">
+      <div class="seg" id="kinds"><button type="button" class="on" data-kind="cfg">Configs</button><button type="button" data-kind="macro">Macros</button><button type="button" data-kind="profile">Profiles</button></div>
+      <div class="tools">
+        <input class="field" id="q" placeholder="Search by name or level" aria-label="Search by name or level" maxlength="40">
+        <input class="field" id="who" placeholder="Author" aria-label="Author" maxlength="24">
+        <select class="field" id="sort" aria-label="Order"><option value="popular">Popular</option><option value="new">Newest</option></select>
+      </div>
+      <div id="list" aria-live="polite"></div>
+      <div class="pager" id="pager"></div>
+      <details class="publish">
+        <summary>Share your config</summary>
+        <p class="sub">In the mod: CONFIGS, then COPY CODE. Paste it here.</p>
+        <div class="row"><input class="field" id="pName" placeholder="Name" aria-label="Name" maxlength="40"><input class="field" id="pAuthor" placeholder="Your name" aria-label="Your name" maxlength="24"></div>
+        <input class="field" id="pDesc" placeholder="What it is good for (optional)" aria-label="What it is good for" maxlength="200">
+        <textarea class="field" id="pCode" placeholder="synca1;..." aria-label="Setup code"></textarea>
+        <button class="hx small hot" id="pSend" type="button"><span>Publish</span></button>
+        <div class="msg" id="pMsg" role="status"></div>
+      </details>
+    </div>
+  </section>
+
+  <section class="wrap" id="install">
+    <h2 class="rv">Install</h2>
+    <ol class="steps">
+      <li class="panel rv"><p>Get <a href="https://geode-sdk.org" rel="noopener">Geode</a> <span data-v="geode"></span> for Geometry Dash <span data-v="gd"></span> on Windows.</p></li>
+      <li class="panel rv"><p>Download <a data-dl href="#install"><b>でいびっど.geode</b></a>.</p></li>
+      <li class="panel rv"><p>In Geode choose "install from file", or put it in <code>geode\mods</code>. Remove an older <code>dd3v.synca.geode</code> from there.</p></li>
+      <li class="panel rv"><p>Start the game and press <kbd>7</kbd>, or use the button in the pause menu.</p></li>
+    </ol>
+    <p class="sub rv">Before, this mod was called Synca and Sora. The mod id is still <code>dd3v.synca</code>, so your settings stay. It is an assist tool: do not use it for records where assists are not allowed.</p>
+    <p class="hash rv" id="hash"></p>
+  </section>
+
+  <section class="wrap" id="changes">
+    <h2 class="rv">What is new in <span data-v="version"></span></h2>
+    <div class="panel log rv" id="log"></div>
+    <p class="rv"><button class="hx hot" type="button" data-changelog><span>Full changelog</span></button></p>
+  </section>
+</main>
+
+<footer>
+  <div class="socials">
+    <a href="https://discord.gg/GnCNT2uCZZ" rel="noopener" aria-label="Discord"><img src="assets/img/discord.png" alt=""></a>
+    <a href="https://www.tiktok.com/@synca08" rel="noopener" aria-label="TikTok"><img src="assets/img/tiktok.png" alt=""></a>
+    <a href="https://github.com/qdev139/-" rel="noopener" aria-label="GitHub"><img src="assets/img/github.png" alt=""></a>
+  </div>
+  <p>Made by DD3V. Free forever.</p>
+  <p class="fine">Not made by RobTop Games. Geometry Dash and its icons belong to RobTop Games.</p>
+</footer>
+
+<dialog id="changelog" aria-labelledby="clTitle">
+  <div class="dlg-head"><h2 id="clTitle">Changelog</h2><input class="field" id="clFind" type="search" placeholder="Search all versions" aria-label="Search all versions"><button class="x" type="button" data-close aria-label="Close"></button></div>
+  <div class="cl"><div class="cl-nav" id="clNav"></div><div class="cl-body" id="clBody" tabindex="0"><p class="empty">Loading…</p></div></div>
+</dialog>
+<dialog id="big" aria-label="Picture"><img id="bigImg" alt=""><button class="x" type="button" data-close aria-label="Close"></button></dialog>
+
+<script src="data/release.js"></script>
+<script src="data/online.js"></script>
+<script src="assets/js/cat.js"></script>
+<script src="assets/js/scenes.js"></script>
+<script src="assets/js/stage.js"></script>
+<script src="assets/js/menu.js"></script>
+<script src="assets/js/main.js"></script>
+</body>
+</html>
