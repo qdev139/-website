@@ -57,7 +57,7 @@
     ['straight', 'Straight Flight', 'Straight fly and the ship guard for tight corridors. Move a slider: the line follows.', [
       ['How straight you fly', [['fly'], ['n', 'Pink: with the assist. Orange: without. A drawing for this site, not the engine.']], 's8'],
       ['Gap centering', [['t', 'Center me in tight gaps', 1], ['s', 'Center strength (%)', 10, 100, 80], ['s', 'Dead zone (ticks)', 0, 6, 1], ['s', 'Allowed drift (ship)', 0, 12, 3], ['s', 'Line height (ship)', -60, 60, 0]]]]],
-    ['late', 'Late Click', 'A press that came a moment too late is played a few ticks earlier.', [
+    ['late', 'Late Click', 'A press that came a moment too late still gets you past the hit.', [
       ['Late click rescue', [['t', 'Late click rescue', 0], ['t', 'Fix an early release too', 1], ['t', 'Smooth move after a rescue', 1], ['t', 'Show rescues on the level', 0]]],
       ['Rescue limits', [['s', 'Maximum (ticks)', 0, 16, 16], ['s', 'Must live past the hit (ticks)', 1, 30, 14]]]]],
     ['graph', 'Click Graph', 'How early your clicks are, level by level and all together.', shot('graph')],
