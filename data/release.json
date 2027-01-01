@@ -1,7 +1,7 @@
 {
     "version":  "v1.0.42",
     "id":  "dd3v.synca",
-    "date":  "2027-01-01",
+    "date":  "2027-01-02",
     "gd":  "2.2091",
     "geode":  "6.1.0",
     "download":  {
@@ -13,9 +13,9 @@
     "source":  {
                    "name":  "synca-source.zip",
                    "url":  "downloads/synca-source.zip?v=v1.0.42",
-                   "bytes":  50214962,
-                   "sha256":  "f67d9bd59dc12f2e2f16b22c2d82841543d9e71f86dd510d0ccea0fef6ba1dde",
-                   "files":  630
+                   "bytes":  50215475,
+                   "sha256":  "240ea3268d6d2a29da564ced7bd1f885536ff06544a10653e269fe86550d0a1e",
+                   "files":  631
                },
     "counts":  {
                    "tabs":  24,
